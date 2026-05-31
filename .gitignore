@@ -1,0 +1,20 @@
+.DS_Store
+
+# Xcode build output
+DerivedData/
+FirebaseDerivedData/
+ModuleCache/
+build/
+
+# Xcode user-specific settings
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+
+# Swift Package Manager local state
+.build/
+.swiftpm/
+
+# macOS temporary files
+*.swp
+*.lock
