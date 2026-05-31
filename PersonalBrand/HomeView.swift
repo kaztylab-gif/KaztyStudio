@@ -4,44 +4,44 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var diaryStore: DiaryStore
 
+    private var contentWidth: CGFloat {
+        UIScreen.main.bounds.width
+    }
+
     private var mapPins: [DiaryMapPin] {
         DiaryMapPin.pins(from: diaryStore.entries)
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            let contentWidth = proxy.size.width
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    hero(width: contentWidth)
-                        .padding(.bottom, 6)
-                    travelMap
-                        .frame(width: contentWidth, alignment: .leading)
-                        .padding(.bottom, 8)
-                    latestDiary
-                        .frame(width: contentWidth, alignment: .leading)
-                        .padding(.bottom, 8)
-                    values
-                        .frame(width: contentWidth, alignment: .leading)
-                }
-                .frame(width: contentWidth, alignment: .leading)
-                .padding(.bottom, 20)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                hero
+                    .padding(.bottom, 6)
+                travelMap
+                    .frame(width: contentWidth, alignment: .leading)
+                    .padding(.bottom, 8)
+                latestDiary
+                    .frame(width: contentWidth, alignment: .leading)
+                    .padding(.bottom, 8)
+                values
+                    .frame(width: contentWidth, alignment: .leading)
             }
-            .scrollIndicators(.hidden)
+            .frame(width: contentWidth, alignment: .leading)
+            .padding(.bottom, 20)
         }
+        .scrollIndicators(.hidden)
         .background(BrandBackground())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func hero(width: CGFloat) -> some View {
+    private var hero: some View {
         ZStack(alignment: .bottomLeading) {
             Image("FirstView")
                 .resizable()
                 .scaledToFill()
-                .frame(width: width, height: 300)
+                .frame(width: contentWidth, height: 300)
                 .clipped()
 
             LinearGradient(
@@ -53,7 +53,7 @@ struct HomeView: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(width: width, height: 300)
+            .frame(width: contentWidth, height: 300)
 
             VStack(alignment: .leading, spacing: 10) {
                 Text("Kazty Studio")
@@ -66,9 +66,9 @@ struct HomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(22)
-            .frame(width: width, alignment: .leading)
+            .frame(width: contentWidth, alignment: .leading)
         }
-        .frame(width: width, height: 300, alignment: .leading)
+        .frame(width: contentWidth, height: 300, alignment: .leading)
         .overlay {
             RoundedRectangle(cornerRadius: 8)
                 .stroke(BrandStyle.surfaceStroke, lineWidth: 1)
