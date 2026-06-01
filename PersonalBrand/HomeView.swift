@@ -15,6 +15,8 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                homeHeader
+                    .frame(width: contentWidth, alignment: .leading)
                 hero
                     .padding(.bottom, 6)
                 travelMap
@@ -34,6 +36,19 @@ struct HomeView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var homeHeader: some View {
+        HStack {
+            Text("Kazty Studio")
+                .font(.system(size: 22, weight: .semibold, design: .serif))
+                .foregroundStyle(BrandStyle.ink)
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 8)
+        .padding(.bottom, 2)
     }
 
     private var hero: some View {

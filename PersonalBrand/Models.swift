@@ -106,16 +106,11 @@ struct DiaryEntry: Identifiable {
     init?(document: QueryDocumentSnapshot) {
         let data = document.data()
 
-        guard
-            let title = data["title"] as? String,
-            let summary = data["summary"] as? String,
-            let body = data["body"] as? String,
-            let date = data["date"] as? String
-        else {
-            return nil
-        }
-
         let themeName = Self.readThemeName(from: data)
+        let title = Self.readString("title", from: data, fallback: "無題のジャーナル")
+        let summary = Self.readString("summary", from: data)
+        let body = Self.readString("body", from: data)
+        let date = Self.readString("date", from: data, fallback: Self.readDateString(from: data))
 
         self.id = document.documentID
         self.date = date
@@ -124,18 +119,70 @@ struct DiaryEntry: Identifiable {
         self.themeName = themeName
         self.summary = summary
         self.body = body
-        self.coverImageUrl = data["coverImageUrl"] as? String
+        self.coverImageUrl = Self.readOptionalString("coverImageUrl", from: data)
         self.bodyImageUrls = data["bodyImageUrls"] as? [String] ?? []
-        self.youtubeUrl = data["youtubeUrl"] as? String
-        self.appleMusicUrl = data["appleMusicUrl"] as? String
-        self.locationName = data["locationName"] as? String
-        self.locationAddress = data["locationAddress"] as? String
-        self.latitude = data["latitude"] as? Double
-        self.longitude = data["longitude"] as? Double
+        self.youtubeUrl = Self.readOptionalString("youtubeUrl", from: data)
+        self.appleMusicUrl = Self.readOptionalString("appleMusicUrl", from: data)
+        self.locationName = Self.readOptionalString("locationName", from: data)
+        self.locationAddress = Self.readOptionalString("locationAddress", from: data)
+        self.latitude = Self.readDouble("latitude", from: data)
+        self.longitude = Self.readDouble("longitude", from: data)
         self.createdAt = (data["createdAt"] as? Timestamp)?.dateValue()
         self.updatedAt = (data["updatedAt"] as? Timestamp)?.dateValue()
         self.isFeaturedTopic = data["isFeaturedTopic"] as? Bool ?? false
     }
+
+    private static func readString(_ key: String, from data: [String: Any], fallback: String = "") -> String {
+        guard let value = data[key] as? String else {
+            return fallback
+        }
+
+        let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedValue.isEmpty ? fallback : value
+    }
+
+    private static func readOptionalString(_ key: String, from data: [String: Any]) -> String? {
+        guard let value = data[key] as? String else {
+            return nil
+        }
+
+        return value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : value
+    }
+
+    private static func readDouble(_ key: String, from data: [String: Any]) -> Double? {
+        if let value = data[key] as? Double {
+            return value
+        }
+
+        if let value = data[key] as? NSNumber {
+            return value.doubleValue
+        }
+
+        if let value = data[key] as? String {
+            let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmedValue.isEmpty ? nil : Double(trimmedValue)
+        }
+
+        return nil
+    }
+
+    private static func readDateString(from data: [String: Any]) -> String {
+        if let createdAt = (data["createdAt"] as? Timestamp)?.dateValue() {
+            return Self.dateFormatter.string(from: createdAt)
+        }
+
+        if let updatedAt = (data["updatedAt"] as? Timestamp)?.dateValue() {
+            return Self.dateFormatter.string(from: updatedAt)
+        }
+
+        return ""
+    }
+
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy.MM.dd"
+        return formatter
+    }()
 
     private static func readThemeName(from data: [String: Any]) -> String {
         if let themeName = data["themeName"] as? String,

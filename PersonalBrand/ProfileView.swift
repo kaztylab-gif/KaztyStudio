@@ -153,7 +153,7 @@ struct ProfileView: View {
                 .font(.headline)
                 .foregroundStyle(BrandStyle.cardInk)
             Text(text)
-                .font(.subheadline)
+                .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(BrandStyle.cardMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -480,7 +480,6 @@ private struct ProfileHeaderImage: View {
                         image
                             .resizable()
                             .scaledToFill()
-                            .opacity(0.86)
                     case .failure:
                         fallbackGradient
                     case .empty:
@@ -496,14 +495,6 @@ private struct ProfileHeaderImage: View {
                 }
             }
 
-            LinearGradient(
-                colors: [
-                    Color.white.opacity(0.08),
-                    Color.white.opacity(0.34)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
         }
         .clipped()
     }
