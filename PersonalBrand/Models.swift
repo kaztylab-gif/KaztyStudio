@@ -303,14 +303,14 @@ final class DiaryStore: ObservableObject {
 
     var latestUploadedEntry: DiaryEntry? {
         entries.max { first, second in
-            first.publishedDateSortKey < second.publishedDateSortKey
+            first.isOlderThan(second)
         }
     }
 
     var featuredTopicEntry: DiaryEntry? {
         let featuredEntries = entries.filter(\.isFeaturedTopic)
         return featuredEntries.max { first, second in
-            first.publishedDateSortKey < second.publishedDateSortKey
+            first.isOlderThan(second)
         } ?? latestUploadedEntry
     }
 
@@ -334,7 +334,7 @@ final class DiaryStore: ObservableObject {
             entries = snapshot.documents
                 .compactMap(DiaryEntry.init(document:))
                 .sorted { first, second in
-                    first.publishedDateSortKey > second.publishedDateSortKey
+                    second.isOlderThan(first)
                 }
         } catch {
             errorMessage = "ジャーナルを読み込めませんでした。Firestoreのデータとルールを確認してください。"
@@ -391,9 +391,27 @@ final class LoungeStore: ObservableObject {
 }
 
 private extension DiaryEntry {
-    var publishedDateSortKey: String {
-        date.filter(\.isNumber)
+    var publishedSortDate: Date {
+        createdAt
+            ?? updatedAt
+            ?? Self.sortDateFormatter.date(from: date)
+            ?? .distantPast
     }
+
+    func isOlderThan(_ other: DiaryEntry) -> Bool {
+        if publishedSortDate != other.publishedSortDate {
+            return publishedSortDate < other.publishedSortDate
+        }
+
+        return id < other.id
+    }
+
+    static let sortDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = "yyyy.MM.dd"
+        return formatter
+    }()
 }
 
 enum SampleData {
