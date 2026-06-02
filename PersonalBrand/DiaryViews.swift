@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WebKit
 
 struct DiaryListView: View {
@@ -398,6 +399,33 @@ struct DiaryDetailView: View {
                 .accessibilityLabel("戻る")
             }
         }
+        .enableSwipeBack()
+    }
+}
+
+private extension View {
+    func enableSwipeBack() -> some View {
+        background(SwipeBackGestureEnabler())
+    }
+}
+
+private struct SwipeBackGestureEnabler: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        SwipeBackGestureViewController()
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+private final class SwipeBackGestureViewController: UIViewController, UIGestureRecognizerDelegate {
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        navigationController?.interactivePopGestureRecognizer?.delegate = self
+        navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        navigationController?.viewControllers.count ?? 0 > 1
     }
 }
 
