@@ -113,7 +113,7 @@ struct ProfileView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text(profile.name)
-                            .font(.system(size: 30, weight: .bold, design: .serif))
+                            .font(.system(size: 26, weight: .bold, design: .serif))
                             .foregroundStyle(BrandStyle.cardInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -122,7 +122,7 @@ struct ProfileView: View {
                 }
 
                 Text(profile.tagline)
-                    .font(.headline)
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(BrandStyle.cardMuted)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -150,7 +150,7 @@ struct ProfileView: View {
     private func profileTextBlock(title: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.headline)
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(BrandStyle.cardInk)
             Text(text)
                 .font(.system(size: 13, weight: .regular))
